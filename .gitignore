@@ -1,5 +1,26 @@
-# Object file
-*.o
+# Local environment files
+.env
+.env.*
+.env.example
+!**/.env.example
+!**/.env.local.example
 
-# Ada Library Information
-*.ali
+# Java and Maven
+target/
+*.class
+
+# Node.js and Next.js
+node_modules/
+.next/
+out/
+coverage/
+dist/
+playwright-report/
+test-results/
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+*.log
+.env.example

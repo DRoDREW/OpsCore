@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: eomp-backend
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/eomp}
+    username: ${SPRING_DATASOURCE_USERNAME:eomp_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: eomp
+  flyway:
+    enabled: true
+    create-schemas: true
+    default-schema: eomp
+    schemas: eomp
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+  security:
+    jwt:
+      secret: ${JWT_SIGNING_SECRET:}
+      issuer: ${JWT_ISSUER:eomp}
+      audience: ${JWT_AUDIENCE:eomp-api}
+      access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:600}
+      refresh-token-ttl-days: ${JWT_REFRESH_TOKEN_TTL_DAYS:30}
+
+app:
+  registration-enabled: ${APP_REGISTRATION_ENABLED:false}
+  refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+  allowed-origin: ${APP_ALLOWED_ORIGIN:http://localhost:3000}
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:3000}
+  email:
+    from: ${EMAIL_FROM:no-reply@eomp.local}
+  password-reset-token-ttl-minutes: ${PASSWORD_RESET_TOKEN_TTL_MINUTES:30}
+  bootstrap-super-admin:
+    enabled: ${APP_BOOTSTRAP_SUPER_ADMIN_ENABLED:false}
+    email: ${APP_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
+    password: ${APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD:}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: false
