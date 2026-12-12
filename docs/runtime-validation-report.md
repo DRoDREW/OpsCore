@@ -20,9 +20,9 @@
 | GitHub Actions CI and Trivy | PASS | 0 | GitHub-hosted run [#48989078035](https://github.com/DRoDREW/OpsCore/actions/runs/48989078035) passed for commit `90ab1cb12f8970b0a2444ae851cca3788fb9a347`: backend/frontend checks, E2E, source/config scan, image builds, and both image scans. |
 | GitHub Actions release verification | PASS | 0 | Release run [#48989918301](https://github.com/DRoDREW/OpsCore/actions/runs/48989918301) passed backend/frontend tests and E2E for release `v0.1.1`. |
 | GHCR release build, scans, and publication | PASS | 0 | The release run built and scanned both images, then published immutable `sha-90ab1cb12f8970b0a2444ae851cca3788fb9a347` tags. Both packages are public: [backend](https://github.com/DRoDREW/OpsCore/pkgs/container/opscore-backend) and [frontend](https://github.com/DRoDREW/OpsCore/pkgs/container/opscore-frontend). |
-| GitHub Actions SonarQube step | SKIPPED | — | CI ran the configured skip notice. Repository Actions settings have no variables or secrets; `SONAR_HOST_URL` and `SONAR_TOKEN` must be configured before this analysis can run. |
+| GitHub Actions SonarQube step | SKIPPED | — | CI run [#48990828599](https://github.com/DRoDREW/OpsCore/actions/runs/48990828599) occurred before the repository variable was added and logged empty `SONAR_HOST_URL` and `SONAR_TOKEN`. `SONAR_HOST_URL` is now configured; CI-based analysis still needs Automatic Analysis disabled in SonarCloud and a subsequent successful scanner run. |
 
-**Overall**: PARTIAL — Phase 6 CI, Trivy, release verification, and GHCR publication are externally verified. SonarQube analysis remains unverified because repository Actions configuration is absent.
+**Overall**: PARTIAL — Phase 6 CI, Trivy, release verification, and GHCR publication are externally verified. SonarCloud is configured locally and the Actions host variable is set, but CI-based analysis and its Quality Gate still require an eligible token, Automatic Analysis disabled, and a successful scanner run.
 
 ## Environment and capability evidence
 
@@ -76,7 +76,7 @@ The earlier registration 401 did not persist after a clean backend rebuild/resta
 
 ## Remaining coverage boundaries
 
-SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. The local Docker daemon was unavailable during follow-up, but GitHub-hosted CI/CD successfully built and scanned the images. SonarQube remains skipped because the repository Actions variable and secret are absent. These are explicit coverage/configuration boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed.
+SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. The local Docker daemon was unavailable during follow-up, but GitHub-hosted CI/CD successfully built and scanned the images. SonarCloud CI-based analysis still needs a successful scanner run after the project is switched from Automatic Analysis; the previous run predates the repository variable setup. These are explicit coverage/configuration boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed.
 
 ## Verdict
 
@@ -91,9 +91,9 @@ startup: PASS — Docker Compose backend/frontend healthy; PostgreSQL, Redis, an
 integration: PASS — exit_code: 0, passed: 9, failed: 0, skipped: 0; PostgreSQL/Redis integration plus unit tests
 e2e: PASS — exit_code: 0, passed: 4, failed: 0; auth, accessibility, maintenance persistence, and tenant isolation
 image_scan: PASS — Trivy reported 0 HIGH/CRITICAL findings locally and CI/release image scans passed
-github_actions: PASS — CI run 48989078035 passed for commit 90ab1cb; SonarQube step skipped because repository configuration is absent
+github_actions: PASS — CI run 48989078035 passed for commit 90ab1cb; later CI run 48990828599 passed with SonarQube skipped before SONAR_HOST_URL was configured
 release_verify: PASS — release run 48989918301 passed test and E2E verification for v0.1.1
 ghcr: PASS — backend and frontend images are public with immutable sha-90ab1cb12f8970b0a2444ae851cca3788fb9a347 tags
-sonarqube: SKIPPED — repository Actions variable SONAR_HOST_URL and secret SONAR_TOKEN are not configured
+sonarqube: PENDING — SonarCloud project key and organization are configured locally and SONAR_HOST_URL is set; waiting for CI-based analysis configuration and a successful scanner/Quality Gate run
 overall: PARTIAL — Phase 6 CI/CD, Trivy, and GHCR are verified; SonarQube awaits repository configuration
 ```
