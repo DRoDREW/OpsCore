@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      set_sonar_baseline:
+        description: Set the initial SonarCloud new-code baseline (one-time)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +65,22 @@ jobs:
           npm run typecheck
           npm run build
           npm audit --audit-level=high
+
+      - name: Set SonarCloud new-code baseline
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.set_sonar_baseline }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error --user "${SONAR_TOKEN}:" \
+            --data-urlencode "component=DRoDREW_OpsCore" \
+            --data-urlencode "key=sonar.leak.period" \
+            --data-urlencode "value=2026-12-12" \
+            "${SONAR_HOST_URL}/api/settings/set"
+          curl --fail-with-body --silent --show-error --user "${SONAR_TOKEN}:" \
+            --data-urlencode "component=DRoDREW_OpsCore" \
+            --data-urlencode "key=sonar.leak.period.type" \
+            --data-urlencode "value=date" \
+            "${SONAR_HOST_URL}/api/settings/set"
 
       - name: Run SonarQube analysis
         if: ${{ env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != '' }}
