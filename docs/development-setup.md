@@ -3,7 +3,7 @@
 ## Prasyarat
 
 - Node.js yang didukung oleh versi Next.js di `frontend/package.json`.
-- Java 21.
+- Java 25 (LTS).
 - Docker Engine/Desktop dengan Docker Compose untuk mode full-stack dan dependency lokal.
 - Maven tidak perlu dipasang global; gunakan Maven Wrapper (`backend/mvnw.cmd` di Windows).
 
