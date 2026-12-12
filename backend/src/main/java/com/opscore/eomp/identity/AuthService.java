@@ -281,7 +281,7 @@ public class AuthService {
     }
 
     private static String slugify(String value) {
-        String slug = value.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        String slug = value.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-)|(-$)", "");
         return slug.isBlank() ? "organization" : slug;
     }
 

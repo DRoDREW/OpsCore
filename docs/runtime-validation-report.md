@@ -20,9 +20,9 @@
 | GitHub Actions CI and Trivy | PASS | 0 | GitHub-hosted run [#48989078035](https://github.com/DRoDREW/OpsCore/actions/runs/48989078035) passed for commit `90ab1cb12f8970b0a2444ae851cca3788fb9a347`: backend/frontend checks, E2E, source/config scan, image builds, and both image scans. |
 | GitHub Actions release verification | PASS | 0 | Release run [#48989918301](https://github.com/DRoDREW/OpsCore/actions/runs/48989918301) passed backend/frontend tests and E2E for release `v0.1.1`. |
 | GHCR release build, scans, and publication | PASS | 0 | The release run built and scanned both images, then published immutable `sha-90ab1cb12f8970b0a2444ae851cca3788fb9a347` tags. Both packages are public: [backend](https://github.com/DRoDREW/OpsCore/pkgs/container/opscore-backend) and [frontend](https://github.com/DRoDREW/OpsCore/pkgs/container/opscore-frontend). |
-| GitHub Actions SonarQube step | SKIPPED | — | CI run [#48990828599](https://github.com/DRoDREW/OpsCore/actions/runs/48990828599) occurred before the repository variable was added and logged empty `SONAR_HOST_URL` and `SONAR_TOKEN`. `SONAR_HOST_URL` is now configured; CI-based analysis still needs Automatic Analysis disabled in SonarCloud and a subsequent successful scanner run. |
+| GitHub Actions SonarQube step | FAILED | — | CI run [#48994646927](https://github.com/DRoDREW/OpsCore/actions/runs/48994646927) successfully uploaded analysis using the configured host and secret, but the Quality Gate failed: one new Java reliability issue and 0% coverage against the 80% new-code threshold. The first CI-based analysis treated 1,211 coverable lines as new; the regex finding is being fixed, while the initial coverage baseline needs resolution. |
 
-**Overall**: PARTIAL — Phase 6 CI, Trivy, release verification, and GHCR publication are externally verified. SonarCloud is configured locally and the Actions host variable is set, but CI-based analysis and its Quality Gate still require an eligible token, Automatic Analysis disabled, and a successful scanner run.
+**Overall**: PARTIAL — Phase 6 CI, Trivy, release verification, and GHCR publication are externally verified. SonarCloud CI-based analysis is configured and uploaded successfully, but its Quality Gate is red due to the initial new-code coverage baseline and a reliability issue.
 
 ## Environment and capability evidence
 
@@ -76,7 +76,7 @@ The earlier registration 401 did not persist after a clean backend rebuild/resta
 
 ## Remaining coverage boundaries
 
-SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. The local Docker daemon was unavailable during follow-up, but GitHub-hosted CI/CD successfully built and scanned the images. SonarCloud CI-based analysis still needs a successful scanner run after the project is switched from Automatic Analysis; the previous run predates the repository variable setup. These are explicit coverage/configuration boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed.
+SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. The local Docker daemon was unavailable during follow-up, but GitHub-hosted CI/CD successfully built and scanned the images. SonarCloud now uploads through CI; its first effective analysis marked 1,211 lines as new and has no uploaded coverage, so the 80% new-code coverage gate fails until the existing code is established as the baseline or coverage is added. The Sonar scanner failure also prevented E2E steps from running in that latest CI attempt. These are explicit validation boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed in the prior successful CI run.
 
 ## Verdict
 
@@ -91,9 +91,9 @@ startup: PASS — Docker Compose backend/frontend healthy; PostgreSQL, Redis, an
 integration: PASS — exit_code: 0, passed: 9, failed: 0, skipped: 0; PostgreSQL/Redis integration plus unit tests
 e2e: PASS — exit_code: 0, passed: 4, failed: 0; auth, accessibility, maintenance persistence, and tenant isolation
 image_scan: PASS — Trivy reported 0 HIGH/CRITICAL findings locally and CI/release image scans passed
-github_actions: PASS — CI run 48989078035 passed for commit 90ab1cb; later CI run 48990828599 passed with SonarQube skipped before SONAR_HOST_URL was configured
+github_actions: PARTIAL — prior CI run 48989078035 passed; latest CI run 48994646927 passed backend/frontend checks but failed at SonarQube Quality Gate, so subsequent E2E/build-and-scan jobs were skipped
 release_verify: PASS — release run 48989918301 passed test and E2E verification for v0.1.1
 ghcr: PASS — backend and frontend images are public with immutable sha-90ab1cb12f8970b0a2444ae851cca3788fb9a347 tags
-sonarqube: PENDING — SonarCloud project key and organization are configured locally and SONAR_HOST_URL is set; waiting for CI-based analysis configuration and a successful scanner/Quality Gate run
+sonarqube: FAILED — analysis upload succeeded; Quality Gate failed on one new reliability issue and 0% new-code coverage (80% required across 1,211 new coverable lines)
 overall: PARTIAL — Phase 6 CI/CD, Trivy, and GHCR are verified; SonarQube awaits repository configuration
 ```
