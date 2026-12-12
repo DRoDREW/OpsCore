@@ -17,8 +17,12 @@
 | Trivy HIGH/CRITICAL image scan | PASS | 0 | Backend and frontend images each reported 0 HIGH/CRITICAL findings with `--ignore-unfixed`. |
 | Post-rebuild browser/API E2E | PASS | 0 | All 4 Playwright flows passed against the rebuilt containers. |
 | Security flows | PASS | 0 | Invalid credentials rejected, unauthenticated tenant request returns 401, cross-tenant request is denied, and Redis rate limiting returns 429 at its configured threshold. |
+| GitHub Actions CI and Trivy | PASS | 0 | GitHub-hosted run [#48836804574](https://github.com/DRoDREW/OpsCore/actions/runs/48836804574) for the current `main` commit (`e7de9b25aa7a05747ddc0efe0d8f11c867f2d43f`) completed successfully. Backend/frontend checks, E2E, source/config scan, image builds, and both image scans passed. |
+| GitHub Actions release verification | PASS | 0 | Release run [#48987666154](https://github.com/DRoDREW/OpsCore/actions/runs/48987666154) passed backend/frontend tests and E2E for tag `OpsCore` at the current commit. |
+| GHCR release build and publication | FAIL | 1 | The release run failed while building the backend image: the Docker build invoked Maven Wrapper, which attempted to download Maven and failed. Image scans, registry login, and publication were skipped. `backend/Dockerfile` now uses Maven already installed in the builder image; local backend packaging passed, but the Docker daemon was unavailable for a local image-build check. |
+| GitHub Actions SonarQube step | SKIPPED | — | The CI run skipped analysis and executed the configured notice step. Repository Actions settings currently have no variables or secrets; `SONAR_HOST_URL` and `SONAR_TOKEN` are still required. |
 
-**Overall**: PASS — Phase 5 runtime flows and Phase 6 image build, vulnerability scan, and container checks passed. SonarQube analysis and GHCR publication remain dependent on external repository configuration.
+**Overall**: PARTIAL — Phase 5 runtime flows, CI, Trivy, and release verification passed. The GHCR build failure has a local Dockerfile fix but still needs a GitHub run; SonarQube remains blocked on repository Actions configuration.
 
 ## Environment and capability evidence
 
@@ -71,7 +75,7 @@ The earlier registration 401 did not persist after a clean backend rebuild/resta
 
 ## Remaining coverage boundaries
 
-SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. SonarQube and GHCR publication require repository/registry configuration and were not invoked locally. These are explicit coverage/configuration boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed.
+SMTP delivery to an external provider and performance/load testing were not exercised. Password-reset and invitation token workflows were tested with a capturing test email sender; accessibility automation currently covers login and the dashboard, not every screen. GitHub-hosted CI and release verification passed, but the release image build failed before scanning or publication. The backend Dockerfile has been corrected locally; it needs to be pushed and verified by a new GitHub run. The local Docker daemon was unavailable, so no local image rebuild was possible. SonarQube remains skipped because the repository Actions variable and secret are absent. These are explicit coverage/configuration boundaries, not failures of the verified flows. Next.js development mode emitted non-blocking instant-navigation validation warnings for dynamic dashboard/maintenance segments; production build and container E2E assertions passed.
 
 ## Verdict
 
@@ -85,6 +89,10 @@ environment:
 startup: PASS — Docker Compose backend/frontend healthy; PostgreSQL, Redis, and Mailpit healthy; Silo readiness returned HTTP 200
 integration: PASS — exit_code: 0, passed: 9, failed: 0, skipped: 0; PostgreSQL/Redis integration plus unit tests
 e2e: PASS — exit_code: 0, passed: 4, failed: 0; auth, accessibility, maintenance persistence, and tenant isolation
-image_scan: PASS — Trivy reported 0 HIGH/CRITICAL findings for the backend and frontend images
-overall: PASS — Phase 5 deliverables and Phase 6 container build, runtime, E2E, and image-scan checks passed; external SonarQube/GHCR checks remain unverified
+image_scan: PASS — Trivy reported 0 HIGH/CRITICAL findings locally and both GitHub Actions image scans passed
+github_actions: PASS — CI run 48836804574 completed successfully for current HEAD; SonarQube step skipped because repository configuration is absent
+release_verify: PASS — release run 48987666154 passed test and E2E verification for tag OpsCore
+ghcr: FAIL — publish job 150675566928 failed in backend image build; Dockerfile fix is local and awaits GitHub validation
+sonarqube: SKIPPED — repository Actions variable SONAR_HOST_URL and secret SONAR_TOKEN are not configured
+overall: PARTIAL — CI/Trivy and release verification passed; GHCR fix awaits a GitHub rerun and SonarQube awaits repository configuration
 ```
