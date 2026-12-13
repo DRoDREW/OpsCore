@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "c8 --reporter=lcov --reporter=text-summary node --test",
+    "test": "node --test",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },
